@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Cart Coop — Carrello Intelligente Contestuale (Premio Marketing 2027)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            coop: {
+              50: '#FFF1F2',
+              100: '#FFE4E6',
+              200: '#FECDD3',
+              500: '#F43F5E',
+              600: '#E30613', // Rosso Coop Ufficiale
+              700: '#C80510',
+              800: '#9F040D',
+              900: '#7F030A',
+            },
+            safe: {
+              50: '#F0FDF4',
+              100: '#DCFCE7',
+              600: '#16A34A',
+              700: '#15803D',
+            },
+            ethnic: {
+              50: '#FFF7ED',
+              100: '#FFEDD5',
+              600: '#EA580C',
+              700: '#C2410C',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #E2E8F0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tablet-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .tablet-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .tablet-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    .tablet-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.97); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-4 lg:p-6 text-slate-900">
+
+  <!-- CORNICE TABLET INTEGRATO SUL MANUBRIO DEL CARRELLO COOP -->
+  <div id="tablet-shell" class="w-full max-w-[1360px] bg-slate-900 rounded-[28px] sm:rounded-[36px] p-2.5 sm:p-4 shadow-2xl border-4 border-slate-800 relative">
+    
+    <!-- Barra Hardware Manubrio (Wi-Fi, Batteria, Lettore Barcode/NFC) -->
+    <div class="hidden sm:flex items-center justify-between px-6 pb-2.5 text-xs text-slate-400 select-none">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 text-white font-bold">
+          <span class="w-2.5 h-2.5 rounded-full bg-coop-600 animate-pulse"></span>
+          COOP Smart Cart OS v3.0 • Carrello #08
+        </span>
+        <span class="text-slate-600">|</span>
+        <span><i class="fa-solid fa-wifi text-emerald-400 mr-1"></i> Rete Punto Vendita Coop</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="bg-slate-800 px-3 py-0.5 rounded-full text-slate-200 font-semibold border border-slate-700">
+          <i class="fa-solid fa-barcode text-coop-500 mr-1.5"></i>Scanner Allergeni &amp; Barcode Attivo
+        </span>
+        <span class="text-slate-300 font-semibold"><i class="fa-solid fa-battery-full text-emerald-400 mr-1"></i>98%</span>
+        <span id="clock-display" class="font-bold text-white">11:42</span>
+      </div>
+    </div>
+
+    <!-- SCHERMO TOUCH PRINCIPALE BIANCO & ROSSO COOP -->
+    <div id="app-screen" class="w-full bg-[#F8F9FA] rounded-[20px] sm:rounded-[26px] overflow-hidden flex flex-col min-h-[700px] lg:h-[760px] shadow-inner relative border border-slate-200">
+
+      <!-- HEADER COOP PULITO -->
+      <header id="top-bar" class="bg-white border-b-2 border-coop-600 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0 z-20">
+        <!-- Logo Coop + Stato Contesto -->
+        <div class="flex items-center gap-3">
+          <div class="px-3.5 py-2 rounded-2xl bg-coop-600 text-white font-black text-xl tracking-tighter shadow-sm select-none flex items-center gap-1.5">
+            <span>coop</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900">Smart Cart</span>
+              <span id="mode-pill" class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-coop-50 text-coop-700 border border-coop-200">
+                Spesa Quotidiana
+              </span>
+            </div>
+            <p id="header-context-summary" class="text-xs text-slate-500 font-semibold truncate max-w-[230px] sm:max-w-[380px]">
+              2 persone • 2-3 giorni • Budget €45 • Ho fretta / Stanco
+            </p>
+          </div>
+        </div>
+
+        <!-- Navigazione 3 Schermate -->
+        <nav class="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200 order-3 lg:order-2 w-full lg:w-auto justify-between lg:justify-center">
+          <button onclick="switchTab('onboarding')" id="nav-onboarding" class="nav-btn flex-1 lg:flex-initial px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 bg-coop-600 text-white shadow-sm">
+            <span class="w-5 h-5 rounded-full bg-white text-coop-600 text-[11px] flex items-center justify-center font-black">1</span>
+            <span>Configura (3 Tap)</span>
+          </button>
+          <button onclick="switchTab('shop')" id="nav-shop" class="nav-btn flex-1 lg:flex-initial px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-700 hover:text-coop-600">
+            <span class="w-5 h-5 rounded-full bg-slate-300 text-slate-700 text-[11px] flex items-center justify-center font-extrabold">2</span>
+            <span>Spesa &amp; Corsia Etnica</span>
+          </button>
+          <button onclick="switchTab('menu')" id="nav-menu" class="nav-btn flex-1 lg:flex-initial px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-700 hover:text-coop-600">
+            <span class="w-5 h-5 rounded-full bg-slate-300 text-slate-700 text-[11px] flex items-center justify-center font-extrabold">3</span>
+            <span id="nav-menu-label">Menu &amp; Ricette</span>
+          </button>
+        </nav>
+
+        <!-- Azioni Rapide: Socio Coop Facoltativo & Modalità Classica -->
+        <div class="flex items-center gap-2 order-2 lg:order-3">
+          <button onclick="toggleSocioCoop()" id="socio-btn" class="px-3 py-2 rounded-xl bg-white hover:bg-coop-50 text-slate-800 border border-slate-300 text-xs font-extrabold flex items-center gap-1.5 transition" title="Nessun obbligo di registrazione: associa Carta Socio solo se desideri">
+            <i id="socio-icon" class="fa-solid fa-user-shield text-safe-600"></i>
+            <span id="socio-label" class="hidden sm:inline">Ospite (Associa Socio)</span>
+            <span class="sm:hidden">Ospite</span>
+          </button>
+          <button onclick="toggleClassicMode(true)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-extrabold flex items-center gap-1.5 transition" title="Disattiva suggerimenti e usa il carrello tradizionale">
+            <i class="fa-solid fa-power-off text-coop-600"></i>
+            <span class="hidden md:inline">Carrello Classico</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ===================================================================== -->
+      <!-- SCHERMATA 1: ONBOARDING RAPIDO + DIETA/ALLERGENI + CORSIA ETNICA      -->
+      <!-- ===================================================================== -->
+      <main id="view-onboarding" class="flex-1 overflow-y-auto tablet-scroll p-4 sm:p-5 flex flex-col justify-between gap-3.5 animate-pop">
+        
+        <!-- Banner superiore anti-attrito -->
+        <div class="bg-white rounded-2xl px-4 py-3 border border-slate-200 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-coop-600 text-white flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-wand-magic-sparkles text-sm"></i>
+            </div>
+            <div>
+              <h1 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">Personalizza la tua spesa Coop in pochi secondi</h1>
+              <p class="text-xs text-slate-500">Accesso anonimo immediato • Attiva filtri allergeni, dieta o esplora la Corsia Etnica</p>
+            </div>
+          </div>
+          <button onclick="quickSkipToShop()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
+            Salta e inizia subito <i class="fa-solid fa-arrow-right ml-1 text-coop-600"></i>
+          </button>
+        </div>
+
+        <!-- Riga Superiore a 3 Colonne: 1. Tipo Spesa & Persone | 2. Budget & Stile | 3. Come ti senti oggi -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+          
+          <!-- BOX 1: TIPO DI SPESA & PERSONE -->
+          <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-coop-600 bg-coop-50 px-2.5 py-0.5 rounded-lg border border-coop-100">1 • Tipo di Spesa &amp; Persone</span>
+                <i class="fa-solid fa-calendar-check text-slate-400"></i>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 mb-2.5">
+                <button onclick="setSpendType('daily')" id="btn-type-daily" class="p-2.5 rounded-xl border-2 border-coop-600 bg-coop-50/60 text-left transition">
+                  <div class="text-coop-600 text-base mb-0.5"><i class="fa-solid fa-basket-shopping"></i></div>
+                  <div class="font-extrabold text-xs sm:text-sm text-slate-900">Spesa Quotidiana</div>
+                  <div class="text-[11px] text-slate-500">Oggi o settimanale</div>
+                </button>
+                <button onclick="setSpendType('occasion')" id="btn-type-occasion" class="p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-coop-400 text-left transition">
+                  <div class="text-coop-600 text-base mb-0.5"><i class="fa-solid fa-champagne-glasses"></i></div>
+                  <div class="font-extrabold text-xs sm:text-sm text-slate-900">Occasione &amp; Feste</div>
+                  <div class="text-[11px] text-slate-500">Famiglia, Natale, Amici</div>
+                </button>
+              </div>
+
+              <!-- Sub-opzione Quotidiana -->
+              <div id="daily-duration-box">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Durata prevista:</label>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button onclick="setDuration('Oggi')" data-dur="Oggi" class="dur-btn py-2 px-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">Oggi</button>
+                  <button onclick="setDuration('2-3 giorni')" data-dur="2-3 giorni" class="dur-btn py-2 px-2 rounded-xl border-2 border-coop-600 bg-coop-50 text-xs font-extrabold text-coop-700">2–3 giorni</button>
+                  <button onclick="setDuration('Settimana')" data-dur="Settimana" class="dur-btn py-2 px-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">Settimana</button>
+                </div>
+              </div>
+
+              <!-- Sub-opzione Occasione -->
+              <div id="occasion-presets-box" class="hidden">
+                <label class="block text-[11px] font-bold text-coop-700 mb-1.5">Scegli l'occasione:</label>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button onclick="setOccasion('Pranzo di famiglia')" data-occ="Pranzo di famiglia" class="occ-btn p-2 rounded-xl border-2 border-coop-600 bg-coop-50 text-center transition">
+                    <div class="text-xs font-extrabold text-slate-900 leading-tight">Pranzo famiglia</div>
+                  </button>
+                  <button onclick="setOccasion('Speciale Natale')" data-occ="Speciale Natale" class="occ-btn p-2 rounded-xl border border-slate-200 bg-white text-center transition">
+                    <div class="text-xs font-extrabold text-slate-900 leading-tight">Speciale Natale</div>
+                  </button>
+                  <button onclick="setOccasion('Cena con amici')" data-occ="Cena con amici" class="occ-btn p-2 rounded-xl border border-slate-200 bg-white text-center transition">
+                    <div class="text-xs font-extrabold text-slate-900 leading-tight">Cena amici</div>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Selettore Persone -->
+            <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-700">Persone / Ospiti:</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="setPeople(1)" data-ppl="1" class="ppl-btn w-8 h-8 rounded-lg border border-slate-200 text-xs font-bold text-slate-700">1</button>
+                <button onclick="setPeople(2)" data-ppl="2" class="ppl-btn w-8 h-8 rounded-lg border-2 border-coop-600 bg-coop-50 text-xs font-extrabold text-coop-700">2</button>
+                <button onclick="setPeople(4)" data-ppl="4" class="ppl-btn px-2.5 h-8 rounded-lg border border-slate-200 text-xs font-bold text-slate-700">3–4</button>
+                <button onclick="setPeople(6)" data-ppl="6" class="ppl-btn px-2.5 h-8 rounded-lg border border-slate-200 text-xs font-bold text-slate-700">5+</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- BOX 2: BUDGET & STILE DI VITA -->
+          <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-coop-600 bg-coop-50 px-2.5 py-0.5 rounded-lg border border-coop-100">2 • Budget &amp; Stile di Vita</span>
+                <i class="fa-solid fa-wallet text-slate-400"></i>
+              </div>
+
+              <!-- Budget -->
+              <div class="bg-[#F8F9FA] rounded-xl p-2.5 border border-slate-200 mb-2.5">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-bold text-slate-600">Budget massimo</span>
+                  <span id="budget-display" class="text-lg font-black text-coop-600">€ 45</span>
+                </div>
+                <input id="budget-slider" type="range" min="15" max="200" step="5" value="45" oninput="setBudget(this.value)" class="w-full accent-coop-600 cursor-pointer mb-2" />
+                <div class="grid grid-cols-5 gap-1">
+                  <button onclick="setBudget(25)" data-bud="25" class="bud-btn py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700">€25</button>
+                  <button onclick="setBudget(45)" data-bud="45" class="bud-btn py-1 rounded-lg bg-coop-600 border border-coop-600 text-[11px] font-extrabold text-white">€45</button>
+                  <button onclick="setBudget(70)" data-bud="70" class="bud-btn py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700">€70</button>
+                  <button onclick="setBudget(100)" data-bud="100" class="bud-btn py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700">€100</button>
+                  <button onclick="setBudget(150)" data-bud="150" class="bud-btn py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700">€150</button>
+                </div>
+              </div>
+
+              <!-- Stile di vita -->
+              <div class="grid grid-cols-2 gap-1.5">
+                <button onclick="setLifestyle('Attento al risparmio')" data-life="Attento al risparmio" class="life-btn p-2 rounded-xl border-2 border-coop-600 bg-coop-50/60 text-left transition">
+                  <div class="text-xs font-extrabold text-slate-900"><i class="fa-solid fa-tags text-coop-600 mr-1"></i>Risparmio Coop</div>
+                  <div class="text-[10px] text-slate-500">Offerte &amp; marchio Coop</div>
+                </button>
+                <button onclick="setLifestyle('Benessere & Sport')" data-life="Benessere & Sport" class="life-btn p-2 rounded-xl border border-slate-200 bg-white text-left transition">
+                  <div class="text-xs font-extrabold text-slate-900"><i class="fa-solid fa-heart-pulse text-safe-600 mr-1"></i>Benessere &amp; Sport</div>
+                  <div class="text-[10px] text-slate-500">Proteico e leggero</div>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- BOX 3: COME TI SENTI OGGI (MOOD) -->
+          <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between gap-2.5">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-coop-600 bg-coop-50 px-2.5 py-0.5 rounded-lg border border-coop-100">3 • Come ti senti oggi?</span>
+                <i class="fa-solid fa-face-smile text-slate-400"></i>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <button onclick="setMood('Ho fretta / Stanco')" data-mood="Ho fretta / Stanco" class="mood-btn p-2.5 rounded-xl border-2 border-coop-600 bg-coop-50/60 text-left transition flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-lg bg-coop-600 text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-person-running text-sm"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-extrabold text-slate-900">Ho fretta / Stanco</div>
+                    <div class="text-[11px] text-slate-500">Percorso breve e piatti pronti</div>
+                  </div>
+                </button>
+
+                <button onclick="setMood('Voglia di cucinare / Ispirato')" data-mood="Voglia di cucinare / Ispirato" class="mood-btn p-2.5 rounded-xl border border-slate-200 bg-white text-left transition flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-fire-burner text-sm"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-extrabold text-slate-900">Voglia di cucinare / Ispirato</div>
+                    <div class="text-[11px] text-slate-500">Ingredienti freschi e ricette creative</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- RIGA INFERIORE: NUOVI MODULI DIETA/ALLERGENI + CORSIA ETNICA -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+          
+          <!-- MODULO DIETA & ALLERGENI (7 colonne) -->
+          <section class="lg:col-span-7 bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-safe-100 text-safe-700 flex items-center justify-center text-xs font-black">
+                  <i class="fa-solid fa-shield-heart"></i>
+                </span>
+                <h2 class="text-xs sm:text-sm font-extrabold text-slate-900">Esigenze Alimentari, Dieta &amp; Controllo Allergeni</h2>
+              </div>
+              <span class="text-[11px] font-bold text-safe-700 bg-safe-50 px-2.5 py-0.5 rounded-full border border-safe-100">
+                Alert automatico allo scanner
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button onclick="toggleDietFilter('glutenFree')" id="diet-glutenFree" class="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-safe-600 text-left transition">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-extrabold text-slate-900">Senza Glutine</span>
+                  <span id="badge-glutenFree" class="w-4 h-4 rounded-full border border-slate-300 flex items-center justify-center text-[10px]"></span>
+                </div>
+                <div class="text-[10px] font-semibold text-slate-500">Linea Bene.sì Coop</div>
+              </button>
+
+              <button onclick="toggleDietFilter('lactoseFree')" id="diet-lactoseFree" class="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-safe-600 text-left transition">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-extrabold text-slate-900">Senza Lattosio</span>
+                  <span id="badge-lactoseFree" class="w-4 h-4 rounded-full border border-slate-300 flex items-center justify-center text-[10px]"></span>
+                </div>
+                <div class="text-[10px] font-semibold text-slate-500">Alta digeribilità</div>
+              </button>
+
+              <button onclick="toggleDietFilter('vegVegan')" id="diet-vegVegan" class="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-safe-600 text-left transition">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-extrabold text-slate-900">Veg / Vegano</span>
+                  <span id="badge-vegVegan" class="w-4 h-4 rounded-full border border-slate-300 flex items-center justify-center text-[10px]"></span>
+                </div>
+                <div class="text-[10px] font-semibold text-slate-500">Linea Vivi Verde Coop</div>
+              </button>
+
+              <button onclick="toggleDietFilter('nutAllergy')" id="diet-nutAllergy" class="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-coop-600 text-left transition">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-extrabold text-slate-900">No Frutta a Guscio</span>
+                  <span id="badge-nutAllergy" class="w-4 h-4 rounded-full border border-slate-300 flex items-center justify-center text-[10px]"></span>
+                </div>
+                <div class="text-[10px] font-semibold text-slate-500">Blocco allergene attivo</div>
+              </button>
+            </div>
+          </section>
+
+          <!-- MODULO CORSIA ETNICA & SAPORI DAL MONDO (5 colonne) -->
+          <section class="lg:col-span-5 bg-white rounded-2xl p-4 border-2 border-ethnic-100 shadow-xs flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-ethnic-100 text-ethnic-700 flex items-center justify-center text-xs font-black">
+                  <i class="fa-solid fa-earth-asia"></i>
+                </span>
+                <h2 class="text-xs sm:text-sm font-extrabold text-slate-900">Esplora Corsia Etnica &amp; Sapori dal Mondo</h2>
+              </div>
+              <button onclick="toggleEthnicMode()" id="ethnic-master-toggle" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-extrabold transition">
+                Off
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="selectEthnicCuisine('Asiatica')" data-eth="Asiatica" class="eth-btn py-2 px-2 rounded-xl border border-slate-200 bg-white text-[11px] font-extrabold text-slate-700 hover:border-ethnic-600 transition">
+                🍜 Asiatica
+              </button>
+              <button onclick="selectEthnicCuisine('Tex-Mex')" data-eth="Tex-Mex" class="eth-btn py-2 px-2 rounded-xl border border-slate-200 bg-white text-[11px] font-extrabold text-slate-700 hover:border-ethnic-600 transition">
+                🌮 Tex-Mex
+              </button>
+              <button onclick="selectEthnicCuisine('Medio Oriente')" data-eth="Medio Oriente" class="eth-btn py-2 px-2 rounded-xl border border-slate-200 bg-white text-[11px] font-extrabold text-slate-700 hover:border-ethnic-600 transition">
+                🧆 Medio Oriente
+              </button>
+            </div>
+
+            <!-- CTA Finale -->
+            <button onclick="startGuidedShopping()" class="w-full py-2.5 px-4 rounded-xl bg-coop-600 hover:bg-coop-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-md shadow-coop-600/20 flex items-center justify-center gap-2 transition">
+              <span>Avvia Spesa Guidata Coop</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </section>
+
+        </div>
+      </main>
+
+      <!-- ===================================================================== -->
+      <!-- SCHERMATA 2: SPESA GUIDATA, ALLERGENI & CORSIA ETNICA LIVE            -->
+      <!-- ===================================================================== -->
+      <main id="view-shop" class="hidden flex-1 overflow-hidden flex flex-col animate-pop">
+        
+        <!-- Barra Stato Contestuale + Filtri Dietetici Attivi + Budget Live -->
+        <div class="bg-white border-b border-slate-200 px-4 sm:px-6 py-2.5 shrink-0">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+            
+            <!-- Badge Contesto & Dieta -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="shop-context-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-coop-50 border border-coop-200 text-coop-800 text-xs font-extrabold">
+                <i class="fa-solid fa-sliders text-coop-600"></i>
+                <span id="shop-context-text">2 pers • 2-3 giorni • Ho fretta</span>
+              </span>
+              <div id="active-diet-pills" class="flex flex-wrap items-center gap-1">
+                <!-- Popolato dinamicamente -->
+              </div>
+              <button onclick="switchTab('onboarding')" class="text-[11px] font-extrabold text-coop-600 hover:underline px-1.5">
+                Modifica
+              </button>
+            </div>
+
+            <!-- Monitoraggio Budget Live -->
+            <div class="flex-1 max-w-md">
+              <div class="flex items-center justify-between text-xs font-bold mb-1">
+                <span class="text-slate-600 flex items-center gap-1.5">
+                  <span>Budget Coop Live</span>
+                  <span id="budget-warning-pill" class="hidden px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">
+                    Vicino al limite!
+                  </span>
+                </span>
+                <span>
+                  <strong id="cart-total-inline" class="text-sm font-black text-slate-900">€ 0,00</strong>
+                  <span class="text-slate-400"> / <span id="budget-target-inline">€ 45,00</span></span>
+                </span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div id="budget-progress-bar" class="h-full bg-coop-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Corpo Centrale: Colonna Sinistra (Tab Consigliati / Corsia Etnica / Scanner) + Colonna Destra (Carrello & Mappa Corsie) -->
+        <div class="flex-1 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          
+          <!-- COLONNA SINISTRA (8 colonne) -->
+          <div class="lg:col-span-8 overflow-y-auto tablet-scroll p-4 sm:p-5 flex flex-col gap-3.5">
+            
+            <!-- Sotto-Navigazione tra le 3 Viste Operativa in Corsia -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button onclick="switchShopSubTab('recommended')" id="subtab-recommended" class="px-3.5 py-2 rounded-xl bg-coop-600 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-star"></i>
+                  <span>Consigliati per te</span>
+                </button>
+                <button onclick="switchShopSubTab('ethnic')" id="subtab-ethnic" class="px-3.5 py-2 rounded-xl bg-ethnic-50 hover:bg-ethnic-100 text-ethnic-700 text-xs font-extrabold flex items-center gap-1.5 border border-ethnic-100 transition">
+                  <i class="fa-solid fa-earth-asia"></i>
+                  <span>Corsia Etnica &amp; Sapori dal Mondo</span>
+                </button>
+              </div>
+
+              <button onclick="openScannerModal()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-extrabold flex items-center gap-1.5 transition shadow-xs">
+                <i class="fa-solid fa-barcode text-coop-500"></i>
+                <span>Scanner Prodotto &amp; Allergeni</span>
+              </button>
+            </div>
+
+            <!-- VISTA A: CONSIGLIATI SU MISURA -->
+            <div id="shop-panel-recommended" class="flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 id="suggestions-title" class="text-base font-extrabold text-slate-900">Selezione Coop calibrata sul tuo profilo</h2>
+                  <p id="suggestions-subtitle" class="text-xs text-slate-500">Tutti i prodotti mostrati rispettano i tuoi filtri alimentari attivi</p>
+                </div>
+              </div>
+              <div id="recommended-products-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                <!-- Popolato via JS -->
+              </div>
+            </div>
+
+            <!-- VISTA B: CORSIA ETNICA & SAPORI DAL MONDO -->
+            <div id="shop-panel-ethnic" class="hidden flex flex-col gap-3">
+              <div class="bg-gradient-to-r from-ethnic-600 to-coop-600 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span class="text-[10px] font-black uppercase tracking-widest bg-white/20 px-2.5 py-0.5 rounded-full">Corsia 6 • Sapori dal Mondo Coop</span>
+                  <h2 class="text-base sm:text-lg font-extrabold mt-1">Cucina Etnica Guidata &amp; Sicura</h2>
+                  <p class="text-xs text-white/90">Kit completi e ingredienti autentici verificati per allergeni, senza glutine e senza lattosio</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="filterEthnicSub('Tutte')" class="eth-filter-pill px-3 py-1.5 rounded-xl bg-white text-coop-700 text-xs font-extrabold">Tutte</button>
+                  <button onclick="filterEthnicSub('Asiatica')" class="eth-filter-pill px-3 py-1.5 rounded-xl bg-white/20 text-white text-xs font-bold hover:bg-white/30">Asiatica</button>
+                  <button onclick="filterEthnicSub('Tex-Mex')" class="eth-filter-pill px-3 py-1.5 rounded-xl bg-white/20 text-white text-xs font-bold hover:bg-white/30">Tex-Mex</button>
+                  <button onclick="filterEthnicSub('Medio Oriente')" class="eth-filter-pill px-3 py-1.5 rounded-xl bg-white/20 text-white text-xs font-bold hover:bg-white/30">Medio Oriente</button>
+                </div>
+              </div>
+
+              <div id="ethnic-products-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                <!-- Popolato via JS -->
+              </div>
+            </div>
+
+          </div>
+
+          <!-- COLONNA DESTRA: CARRELLO LIVE & MAPPA CORSIE OTTIMIZZATA (4 colonne) -->
+          <aside class="lg:col-span-4 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col h-[360px] lg:h-auto overflow-hidden">
+            
+            <!-- Mini-Mappa Corsie Ottimizzata -->
+            <div class="p-3 bg-[#F8F9FA] border-b border-slate-200 shrink-0">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                  <i class="fa-solid fa-route text-coop-600"></i>
+                  <span>Percorso Corsie Consigliato</span>
+                </span>
+                <span class="text-[10px] font-bold text-slate-400">Ordine anti-attesa</span>
+              </div>
+              <div id="aisle-route-list" class="flex flex-wrap gap-1.5">
+                <!-- Popolato dinamicamente via JS -->
+              </div>
+            </div>
+
+            <!-- Intestazione Carrello -->
+            <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between shrink-0">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-cart-shopping text-coop-600"></i>
+                <h3 class="font-extrabold text-sm text-slate-900">Il Mio Carrello Coop</h3>
+                <span id="cart-count-badge" class="px-2 py-0.5 rounded-full bg-coop-600 text-white text-xs font-black">0</span>
+              </div>
+              <button onclick="clearCart()" class="text-xs font-bold text-slate-400 hover:text-coop-600 transition">
+                Svuota
+              </button>
+            </div>
+
+            <!-- Lista Prodotti nel Carrello -->
+            <div id="cart-items-list" class="flex-1 overflow-y-auto tablet-scroll p-3 flex flex-col gap-2">
+              <!-- Popolato via JS -->
+            </div>
+
+            <!-- Riepilogo & Checkout Rapido -->
+            <div class="p-3.5 border-t border-slate-200 bg-[#F8F9FA] shrink-0">
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="text-slate-500 font-semibold">Risparmio Offerte &amp; Socio Coop</span>
+                <span id="cart-savings-display" class="font-extrabold text-safe-600">- € 0,00</span>
+              </div>
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-sm font-extrabold text-slate-800">Totale Carrello</span>
+                <span id="cart-total-footer" class="text-2xl font-black text-slate-900">€ 0,00</span>
+              </div>
+              <button onclick="openCheckoutModal()" class="w-full py-3 px-4 rounded-xl bg-coop-600 hover:bg-coop-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-md shadow-coop-600/20 flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-bolt"></i>
+                <span>Vai al Checkout Rapido Coop</span>
+              </button>
+            </div>
+          </aside>
+
+        </div>
+      </main>
+
+      <!-- ===================================================================== -->
+      <!-- SCHERMATA 3: MENU OCCASIONE / RICETTE & CHECKLIST PORTATE             -->
+      <!-- ===================================================================== -->
+      <main id="view-menu" class="hidden flex-1 overflow-y-auto tablet-scroll p-4 sm:p-6 flex flex-col gap-4 animate-pop">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-coop-50 border border-coop-200 text-coop-600 flex items-center justify-center text-xl shrink-0">
+              <i class="fa-solid fa-utensils"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="menu-kicker" class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-coop-600 text-white">
+                  Planner Calibrato Coop
+                </span>
+                <span id="menu-portions-pill" class="text-xs font-bold text-slate-600">
+                  • Dosi calcolate per 2 persone
+                </span>
+              </div>
+              <h2 id="menu-main-title" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">
+                Menu &amp; Checklist Ingredienti su Misura
+              </h2>
+            </div>
+          </div>
+
+          <button onclick="addAllMissingFromMenu()" class="px-4 py-2.5 rounded-xl bg-coop-600 hover:bg-coop-700 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-sm flex items-center gap-2 transition">
+            <i class="fa-solid fa-cart-plus"></i>
+            <span>Aggiungi tutti gli ingredienti al carrello</span>
+          </button>
+        </div>
+
+        <div id="menu-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Popolato dinamicamente via JS -->
+        </div>
+      </main>
+
+      <!-- ===================================================================== -->
+      <!-- OVERLAY: MODALITÀ CARRELLO CLASSICO (FALLBACK IMMEDIATO)              -->
+      <!-- ===================================================================== -->
+      <div id="classic-mode-overlay" class="hidden absolute inset-0 bg-slate-900/95 text-white z-40 flex flex-col items-center justify-center p-6 text-center animate-pop">
+        <div class="px-4 py-2 rounded-2xl bg-coop-600 text-white font-black text-2xl tracking-tighter mb-4">coop</div>
+        <span class="text-xs font-extrabold uppercase tracking-widest text-slate-400 mb-1">Modalità Carrello Classico</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Solo Lettore Prezzi e Totale Spesa</h2>
+        <p class="text-sm text-slate-300 max-w-md mb-6">
+          Funzioni smart disattivate per la massima velocità. Puoi continuare a scansionare i prodotti o riattivare l'assistente quando vuoi.
+        </p>
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl px-8 py-5 mb-6">
+          <div class="text-xs text-slate-400 uppercase font-bold mb-1">Articoli nel carrello (<span id="classic-count">0</span>)</div>
+          <div id="classic-total" class="text-4xl font-black text-white">€ 0,00</div>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button onclick="openScannerModal()" class="px-5 py-3 rounded-xl bg-white text-slate-900 font-extrabold text-sm transition">
+            <i class="fa-solid fa-barcode text-coop-600 mr-1.5"></i>Scansiona Prodotto
+          </button>
+          <button onclick="toggleClassicMode(false)" class="px-5 py-3 rounded-xl bg-coop-600 hover:bg-coop-700 text-white font-extrabold text-sm transition">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>Riattiva Smart Cart Coop
+          </button>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- MODALE 1: SCANNER PRODOTTO & CONTROLLO ALLERGENI CON ALERT ROSSO      -->
+      <!-- ===================================================================== -->
+      <div id="scanner-modal" class="hidden absolute inset-0 bg-slate-900/65 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 animate-pop flex flex-col max-h-[90vh]">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100 shrink-0">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-coop-600 text-white flex items-center justify-center">
+                <i class="fa-solid fa-barcode text-lg"></i>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-base text-slate-900">Scanner Ottico &amp; Verifica Allergeni Coop</h3>
+                <p class="text-xs text-slate-500">Seleziona un prodotto dallo scaffale per simularne la lettura sul carrello</p>
+              </div>
+            </div>
+            <button onclick="closeScannerModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <!-- BOX ALERT ROSSO ALLERGENI (appare quando si scansiona un prodotto non compatibile) -->
+          <div id="allergen-alert-box" class="hidden mt-3 p-4 rounded-2xl bg-coop-50 border-2 border-coop-600 animate-pop shrink-0">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-coop-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+              </div>
+              <div class="flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-black uppercase tracking-wider text-coop-700">Alert Sicurezza Alimentare</span>
+                  <span id="alert-corsia-tag" class="text-[11px] font-bold bg-white px-2 py-0.5 rounded-md border border-coop-200 text-coop-700">Corsia 3</span>
+                </div>
+                <h4 id="alert-title" class="text-sm font-extrabold text-slate-900 mt-0.5">Attenzione: contiene Glutine!</h4>
+                <p id="alert-desc" class="text-xs text-slate-700 mt-1">Il prodotto scansionato non è compatibile con il tuo profilo alimentare.</p>
+
+                <!-- Proposta Alternativa Sicura Bene.sì Coop -->
+                <div id="alert-alternative-card" class="mt-3 p-3 rounded-xl bg-white border border-safe-600 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="text-[10px] font-black uppercase text-safe-700 bg-safe-50 px-2 py-0.5 rounded-md">
+                      <i class="fa-solid fa-circle-check mr-1"></i>Alternativa Sicura Bene.sì Coop
+                    </span>
+                    <div id="alt-prod-name" class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1">Fusilli Senza Glutine Bene.sì Coop</div>
+                    <div id="alt-prod-meta" class="text-[11px] text-slate-500">€ 2,15 • Corsia 3 - Benessere &amp; Senza Glutine</div>
+                  </div>
+                  <button id="alt-add-btn" class="px-3.5 py-2 rounded-xl bg-safe-600 hover:bg-safe-700 text-white text-xs font-extrabold transition">
+                    Sostituisci e Aggiungi
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lista Prodotti Scansionabili (inclusi prodotti con allergeni per testare l'alert) -->
+          <div id="scanner-catalog-list" class="my-3.5 overflow-y-auto tablet-scroll flex flex-col gap-2 pr-1">
+            <!-- Popolato via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- MODALE 2: CHECKOUT RAPIDO & RIEPILOGO SOSTENIBILITÀ / RISPARMIO COOP  -->
+      <!-- ===================================================================== -->
+      <div id="checkout-modal" class="hidden absolute inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-2 border-coop-600 animate-pop">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+              <div class="px-3 py-1.5 rounded-xl bg-coop-600 text-white font-black text-lg tracking-tighter">coop</div>
+              <div>
+                <h3 class="font-extrabold text-lg text-slate-900">Checkout Rapido SaltaFila</h3>
+                <p class="text-xs text-slate-500">Riepilogo spesa, sicurezza allergeni e risparmio</p>
+              </div>
+            </div>
+            <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <div class="my-4 flex flex-col gap-3">
+            <!-- Conformità Allergeni & Dieta -->
+            <div class="p-3.5 rounded-2xl bg-safe-50 border border-safe-200 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-safe-600 text-white flex items-center justify-center text-lg shrink-0">
+                <i class="fa-solid fa-shield-check"></i>
+              </div>
+              <div>
+                <div class="text-xs font-black uppercase text-safe-700">100% Conformità Dieta &amp; Allergeni Verificata</div>
+                <p id="checkout-diet-summary" class="text-xs text-slate-700 mt-0.5">Tutti gli articoli nel carrello sono sicuri per le tue preferenze.</p>
+              </div>
+            </div>
+
+            <!-- Metriche Finali -->
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+              <div class="p-3 rounded-2xl bg-[#F8F9FA] border border-slate-200">
+                <div class="text-[11px] font-bold text-slate-500">Articoli</div>
+                <div id="checkout-items-count" class="text-xl font-black text-slate-900 mt-0.5">0</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-[#F8F9FA] border border-slate-200">
+                <div class="text-[11px] font-bold text-slate-500">Risparmio Coop</div>
+                <div id="checkout-savings" class="text-xl font-black text-safe-600 mt-0.5">€ 0,00</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-coop-50 border border-coop-200">
+                <div class="text-[11px] font-bold text-coop-700">Totale Finale</div>
+                <div id="checkout-total" class="text-xl font-black text-coop-600 mt-0.5">€ 0,00</div>
+              </div>
+            </div>
+
+            <!-- Impatto Sostenibilità Coop -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700"><i class="fa-solid fa-leaf text-safe-600 mr-1.5"></i>Spesa anti-spreco calibrata sulle porzioni</span>
+              <span class="font-extrabold text-safe-700">+15 Punti Ambientali</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button onclick="confirmContactlessPayment()" class="flex-1 py-3.5 px-4 rounded-xl bg-coop-600 hover:bg-coop-700 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-nfc-symbol"></i>
+              <span>Paga Contactless sul Carrello</span>
+            </button>
+            <button onclick="closeCheckoutModal()" class="py-3.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+              Continua spesa
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOAST FEEDBACK -->
+      <div id="toast-banner" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl border border-slate-700 text-xs sm:text-sm font-bold flex items-center gap-2.5 z-50">
+        <i class="fa-solid fa-circle-check text-safe-500"></i>
+        <span id="toast-text">Operazione completata</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LOGICA JAVASCRIPT COMPLETA SMART CART COOP -->
+  <script>
+    // =========================================================================
+    // 1. STATO APPLICATIVO
+    // =========================================================================
+    const state = {
+      activeTab: 'onboarding',
+      shopSubTab: 'recommended',
+      spendType: 'daily',
+      duration: '2-3 giorni',
+      occasion: 'Pranzo di famiglia',
+      people: 2,
+      budget: 45,
+      lifestyle: 'Attento al risparmio',
+      mood: 'Ho fretta / Stanco',
+      socioCoop: false,
+      diet: {
+        glutenFree: false,
+        lactoseFree: false,
+        vegVegan: false,
+        nutAllergy: false
+      },
+      ethnicEnabled: false,
+      ethnicCuisine: 'Tutte',
+      cart: []
+    };
+
+    // =========================================================================
+    // 2. CATALOGO PRODOTTI COOP (INCLUSI BENE.SÌ, VIVI VERDE, CORSIA ETNICA & TRAPPOLE ALLERGENI)
+    // =========================================================================
+    const CATALOG = [
+      // --- LINEA BENE.SÌ COOP (SENZA GLUTINE / SENZA LATTOSIO) ---
+      { id: 'c1', name: 'Fusilli di Mais e Riso Bene.sì Coop', subtitle: 'Senza Glutine • 400g', price: 1.95, oldPrice: 2.35, aisle: 'Corsia 3 • Benessere & Senza Glutine', category: 'daily', glutenFree: true, lactoseFree: true, vegVegan: true, hasNuts: false, tags: ['Attento al risparmio', 'Ho fretta / Stanco', 'Pranzo di famiglia'], icon: 'fa-wheat-awn-circle-exclamation' },
+      { id: 'c2', name: 'Latte Alta Digeribilità Bene.sì Coop', subtitle: 'Senza Lattosio (<0,01%) • 1L', price: 1.49, oldPrice: 1.79, aisle: 'Corsia 3 • Benessere & Senza Lattosio', category: 'daily', glutenFree: true, lactoseFree: true, vegVegan: false, hasNuts: false, tags: ['Attento al risparmio', 'Benessere & Sport'], icon: 'fa-bottle-droplet' },
+      { id: 'c3', name: 'Mozzarella Senza Lattosio Bene.sì Coop', subtitle: '100% Latte Italiano • 3x100g', price: 3.20, oldPrice: 3.80, aisle: 'Corsia 3 • Benessere & Senza Lattosio', category: 'daily', glutenFree: true, lactoseFree: true, vegVegan: false, hasNuts: false, tags: ['Pranzo di famiglia', 'Voglia di cucinare / Ispirato'], icon: 'fa-cheese' },
+      { id: 'c4', name: 'Biscotti Frollini Bene.sì Senza Glutine', subtitle: 'Senza glutine e senza lattosio • 250g', price: 2.45, oldPrice: null, aisle: 'Corsia 3 • Benessere & Senza Glutine', category: 'daily', glutenFree: true, lactoseFree: true, vegVegan: true, hasNuts: false, tags: ['Attento al risparmio', 'Ho fretta / Stanco'], icon: 'fa-cookie-bite' },
+
+      // --- LINEA VIVI VERDE COOP & QUOTIDIANO ---
+      { id: 'c5', name: 'Burger Vegetali Vivi Verde Coop', subtitle: 'Spinaci e quinoa bio • 200g', price: 2.89, oldPrice: 3.40, aisle: 'Corsia 1 • Freschi & Vivi Verde', category: 'daily', glutenFree: true, lactoseFree: true, vegVegan: true, hasNuts: false, tags: ['Benessere & Sport', 'Ho fretta / Stanco'], icon: 'fa-leaf' },
+      { id: 'c6', name: 'Petto di Pollo Grigliato Origine Coop', subtitle: 'Pronto in 2 min • Filiera controllata', price: 3.90, oldPrice: 4.50, aisle: 'Corsia 2 • Gastronomia', category: 'daily', glutenFree: true, lactoseFree: true, vegVegan: false, hasNuts: false, tags: ['Benessere & Sport', 'Ho fretta / Stanco'], icon: 'fa-drumstick-bite' },
+      { id: 'c7', name: 'Insalatona Mediterranea Pronta Coop', subtitle: 'Con olive, carote e semi • 250g', price: 2.99, oldPrice: null, aisle: 'Corsia 1 • Ortofrutta', category: 'daily', glutenFree: true, lactoseFree: true, vegVegan: true, hasNuts: false, tags: ['Ho fretta / Stanco', 'Benessere & Sport'], icon: 'fa-bowl-food' },
+      { id: 'c8', name: 'Passata di Pomodoro Coop (Promo 1+1)', subtitle: '100% Pomodoro Italiano • 2x700g', price: 1.90, oldPrice: 3.80, aisle: 'Corsia 4 • Dispensa', category: 'daily', glutenFree: true, lactoseFree: true, vegVegan: true, hasNuts: false, tags: ['Attento al risparmio', 'Voglia di cucinare / Ispirato'], icon: 'fa-jar' },
+
+      // --- OCCASIONI: PRANZO DI FAMIGLIA & NATALE ---
+      { id: 'o1', name: 'Lasagne alla Bolognese Fior Fiore Coop', subtitle: 'Teglia forno 900g • Ragù lento', price: 6.90, oldPrice: 8.20, aisle: 'Corsia 2 • Gastronomia', category: 'occasion', glutenFree: false, lactoseFree: false, vegVegan: false, hasNuts: false, tags: ['Pranzo di famiglia', 'Voglia di cucinare / Ispirato'], icon: 'fa-layer-group' },
+      { id: 'o2', name: 'Arrosto di Vitello Farcito alle Erbe Coop', subtitle: 'Pronto da infornare • 800g', price: 10.90, oldPrice: null, aisle: 'Corsia 2 • Macelleria', category: 'occasion', glutenFree: true, lactoseFree: true, vegVegan: false, hasNuts: false, tags: ['Pranzo di famiglia', 'Speciale Natale'], icon: 'fa-bacon' },
+      { id: 'o3', name: 'Panettone Fior Fiore Coop Lievitazione Lenta', subtitle: 'Con uvetta e canditi • 1kg', price: 11.90, oldPrice: 14.90, aisle: 'Corsia 7 • Speciale Natale', category: 'occasion', glutenFree: false, lactoseFree: false, vegVegan: false, hasNuts: false, tags: ['Speciale Natale'], icon: 'fa-gift' },
+      { id: 'o4', name: 'Pandoro Senza Glutine Bene.sì Coop', subtitle: 'Soffice delle feste • 500g', price: 7.90, oldPrice: 9.20, aisle: 'Corsia 3 • Benessere & Senza Glutine', category: 'occasion', glutenFree: true, lactoseFree: true, vegVegan: false, hasNuts: false, tags: ['Speciale Natale'], icon: 'fa-star' },
+      { id: 'o5', name: 'Cotechino & Lenticchie di Castelluccio Coop', subtitle: 'Box tradizionale delle feste • 800g', price: 7.50, oldPrice: 8.90, aisle: 'Corsia 7 • Speciale Natale', category: 'occasion', glutenFree: true, lactoseFree: true, vegVegan: false, hasNuts: false, tags: ['Speciale Natale'], icon: 'fa-champagne-glasses' },
+
+      // --- CORSIA 6: ETNICA & SAPORI DAL MONDO ---
+      { id: 'e1', name: 'Kit Ramen Giapponese Completo (2 Porzioni)', subtitle: 'Noodles di riso, brodo miso e alghe nori', price: 5.40, oldPrice: 6.50, aisle: 'Corsia 6 • Sapori dal Mondo', category: 'ethnic', ethnicType: 'Asiatica', glutenFree: true, lactoseFree: true, vegVegan: true, hasNuts: false, tags: ['Voglia di cucinare / Ispirato'], icon: 'fa-bowl-rice' },
+      { id: 'e2', name: 'Salsa di Soia Tamari Senza Glutine', subtitle: 'Fermentazione naturale • 250ml', price: 3.10, oldPrice: null, aisle: 'Corsia 6 • Sapori dal Mondo', category: 'ethnic', ethnicType: 'Asiatica', glutenFree: true, lactoseFree: true, vegVegan: true, hasNuts: false, tags: ['Voglia di cucinare / Ispirato', 'Benessere & Sport'], icon: 'fa-bottle-droplet' },
+      { id: 'e3', name: 'Kit Fajitas & Tortillas di Mais Tex-Mex', subtitle: '8 tortillas 100% mais, mix spezie e salsa', price: 4.60, oldPrice: 5.40, aisle: 'Corsia 6 • Sapori dal Mondo', category: 'ethnic', ethnicType: 'Tex-Mex', glutenFree: true, lactoseFree: true, vegVegan: true, hasNuts: false, tags: ['Cena con amici', 'Ho fretta / Stanco'], icon: 'fa-pepper-hot' },
+      { id: 'e4', name: 'Guacamole Fresco di Avocado Hass (200g)', subtitle: 'Pronto da spalmare • Senza lattosio', price: 2.95, oldPrice: null, aisle: 'Corsia 6 • Sapori dal Mondo', category: 'ethnic', ethnicType: 'Tex-Mex', glutenFree: true, lactoseFree: true, vegVegan: true, hasNuts: false, tags: ['Cena con amici', 'Ho fretta / Stanco'], icon: 'fa-seedling' },
+      { id: 'e5', name: 'Cous Cous di Mais & Ceci + Spezie Ras el Hanout', subtitle: 'Pronto in 5 min • Ricco di proteine', price: 3.40, oldPrice: 4.10, aisle: 'Corsia 6 • Sapori dal Mondo', category: 'ethnic', ethnicType: 'Medio Oriente', glutenFree: true, lactoseFree: true, vegVegan: true, hasNuts: false, tags: ['Benessere & Sport', 'Ho fretta / Stanco'], icon: 'fa-mortar-pestle' },
+      { id: 'e6', name: 'Hummus di Ceci Classico Vivi Verde Coop', subtitle: 'Con tahina di sesamo e limone • 200g', price: 2.25, oldPrice: 2.70, aisle: 'Corsia 6 • Sapori dal Mondo', category: 'ethnic', ethnicType: 'Medio Oriente', glutenFree: true, lactoseFree: true, vegVegan: true, hasNuts: false, tags: ['Benessere & Sport', 'Attento al risparmio'], icon: 'fa-plate-wheat' }
+    ];
+
+    // Prodotti aggiuntivi solo nello Scanner per testare l'ALERT ROSSO ALLERGENI
+    const SCANNER_EXTRA_TRAPS = [
+      { id: 'trap_gluten', name: 'Spaghetti di Grano Duro Tradizionali 500g', subtitle: 'Contiene GLUTINE (Frumento)', price: 1.15, oldPrice: null, aisle: 'Corsia 4 • Dispensa', glutenFree: false, lactoseFree: true, vegVegan: true, hasNuts: false, altId: 'c1', icon: 'fa-wheat-awn' },
+      { id: 'trap_lactose', name: 'Mozzarella Fiordilatte Classica 3x100g', subtitle: 'Contiene LATTOSIO (Latte vaccino)', price: 2.85, oldPrice: null, aisle: 'Corsia 2 • Latticini', glutenFree: true, lactoseFree: false, vegVegan: false, hasNuts: false, altId: 'c3', icon: 'fa-cheese' },
+      { id: 'trap_nuts', name: 'Pesto alla Genovese con Pinoli e Anacardi', subtitle: 'Contiene FRUTTA A GUSCIO', price: 2.40, oldPrice: null, aisle: 'Corsia 4 • Sughi', glutenFree: true, lactoseFree: false, vegVegan: false, hasNuts: true, altId: 'e6', icon: 'fa-jar' }
+    ];
+
+    // =========================================================================
+    // 3. CONTROLLO COMPATIBILITÀ DIETA & ALLERGENI
+    // =========================================================================
+    function isProductSafe(prod) {
+      if (state.diet.glutenFree && !prod.glutenFree) return { safe: false, reason: 'Contiene Glutine' };
+      if (state.diet.lactoseFree && !prod.lactoseFree) return { safe: false, reason: 'Contiene Lattosio' };
+      if (state.diet.vegVegan && !prod.vegVegan) return { safe: false, reason: 'Non adatto a dieta Vegetariana/Vegana' };
+      if (state.diet.nutAllergy && prod.hasNuts) return { safe: false, reason: 'Contiene Frutta a Guscio' };
+      return { safe: true, reason: 'Sicuro per la tua dieta' };
+    }
+
+    function hasAnyDietFilter() {
+      return state.diet.glutenFree || state.diet.lactoseFree || state.diet.vegVegan || state.diet.nutAllergy;
+    }
+
+    // =========================================================================
+    // 4. AZIONI ONBOARDING
+    // =========================================================================
+    function setSpendType(type) {
+      state.spendType = type;
+      const btnDaily = document.getElementById('btn-type-daily');
+      const btnOcc = document.getElementById('btn-type-occasion');
+      const dailyBox = document.getElementById('daily-duration-box');
+      const occBox = document.getElementById('occasion-presets-box');
+
+      if (type === 'daily') {
+        btnDaily.className = 'p-2.5 rounded-xl border-2 border-coop-600 bg-coop-50/60 text-left transition';
+        btnOcc.className = 'p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-coop-400 text-left transition';
+        dailyBox.classList.remove('hidden');
+        occBox.classList.add('hidden');
+      } else {
+        btnOcc.className = 'p-2.5 rounded-xl border-2 border-coop-600 bg-coop-50/60 text-left transition';
+        btnDaily.className = 'p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-coop-400 text-left transition';
+        occBox.classList.remove('hidden');
+        dailyBox.classList.add('hidden');
+        if (state.people < 4) setPeople(4);
+        if (state.budget < 70) setBudget(70);
+      }
+      syncUI();
+    }
+
+    function setDuration(dur) {
+      state.duration = dur;
+      document.querySelectorAll('.dur-btn').forEach(btn => {
+        btn.className = btn.dataset.dur === dur
+          ? 'dur-btn py-2 px-2 rounded-xl border-2 border-coop-600 bg-coop-50 text-xs font-extrabold text-coop-700'
+          : 'dur-btn py-2 px-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50';
+      });
+      syncUI();
+    }
+
+    function setOccasion(occ) {
+      state.occasion = occ;
+      document.querySelectorAll('.occ-btn').forEach(btn => {
+        btn.className = btn.dataset.occ === occ
+          ? 'occ-btn p-2 rounded-xl border-2 border-coop-600 bg-coop-50 text-center transition'
+          : 'occ-btn p-2 rounded-xl border border-slate-200 bg-white text-center transition';
+      });
+      if (occ === 'Speciale Natale' && state.budget < 100) setBudget(100);
+      syncUI();
+    }
+
+    function setPeople(num) {
+      state.people = num;
+      document.querySelectorAll('.ppl-btn').forEach(btn => {
+        const isMatch = parseInt(btn.dataset.ppl, 10) === num;
+        btn.className = isMatch
+          ? 'ppl-btn px-2.5 h-8 rounded-lg border-2 border-coop-600 bg-coop-50 text-xs font-extrabold text-coop-700'
+          : 'ppl-btn px-2.5 h-8 rounded-lg border border-slate-200 text-xs font-bold text-slate-700';
+      });
+      syncUI();
+    }
+
+    function setBudget(val) {
+      state.budget = parseInt(val, 10);
+      document.getElementById('budget-display').textContent = `€ ${state.budget}`;
+      document.getElementById('budget-slider').value = state.budget;
+      document.querySelectorAll('.bud-btn').forEach(btn => {
+        const bVal = parseInt(btn.dataset.bud, 10);
+        btn.className = bVal === state.budget
+          ? 'bud-btn py-1 rounded-lg bg-coop-600 border border-coop-600 text-[11px] font-extrabold text-white'
+          : 'bud-btn py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700';
+      });
+      syncUI();
+    }
+
+    function setLifestyle(life) {
+      state.lifestyle = life;
+      document.querySelectorAll('.life-btn').forEach(btn => {
+        btn.className = btn.dataset.life === life
+          ? 'life-btn p-2 rounded-xl border-2 border-coop-600 bg-coop-50/60 text-left transition'
+          : 'life-btn p-2 rounded-xl border border-slate-200 bg-white text-left transition';
+      });
+      syncUI();
+    }
+
+    function setMood(mood) {
+      state.mood = mood;
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        btn.className = btn.dataset.mood === mood
+          ? 'mood-btn p-2.5 rounded-xl border-2 border-coop-600 bg-coop-50/60 text-left transition flex items-center gap-2.5'
+          : 'mood-btn p-2.5 rounded-xl border border-slate-200 bg-white text-left transition flex items-center gap-2.5';
+      });
+      syncUI();
+    }
+
+    function toggleDietFilter(key) {
+      state.diet[key] = !state.diet[key];
+      const card = document.getElementById(`diet-${key}`);
+      const badge = document.getElementById(`badge-${key}`);
+      const isAlertType = key === 'nutAllergy';
+
+      if (state.diet[key]) {
+        card.className = isAlertType
+          ? 'p-2.5 rounded-xl border-2 border-coop-600 bg-coop-50 text-left transition'
+          : 'p-2.5 rounded-xl border-2 border-safe-600 bg-safe-50 text-left transition';
+        badge.className = isAlertType
+          ? 'w-4 h-4 rounded-full bg-coop-600 text-white flex items-center justify-center text-[10px]'
+          : 'w-4 h-4 rounded-full bg-safe-600 text-white flex items-center justify-center text-[10px]';
+        badge.innerHTML = '<i class="fa-solid fa-check"></i>';
+      } else {
+        card.className = 'p-2.5 rounded-xl border border-slate-200 bg-white hover:border-safe-600 text-left transition';
+        badge.className = 'w-4 h-4 rounded-full border border-slate-300 flex items-center justify-center text-[10px]';
+        badge.innerHTML = '';
+      }
+      syncUI();
+    }
+
+    function toggleEthnicMode() {
+      state.ethnicEnabled = !state.ethnicEnabled;
+      const toggleBtn = document.getElementById('ethnic-master-toggle');
+      if (state.ethnicEnabled) {
+        toggleBtn.textContent = 'Attivo ✓';
+        toggleBtn.className = 'px-2.5 py-1 rounded-full bg-ethnic-600 text-white text-[11px] font-extrabold transition';
+      } else {
+        toggleBtn.textContent = 'Off';
+        toggleBtn.className = 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-extrabold transition';
+      }
+      syncUI();
+    }
+
+    function selectEthnicCuisine(cuisine) {
+      state.ethnicEnabled = true;
+      state.ethnicCuisine = cuisine;
+      const toggleBtn = document.getElementById('ethnic-master-toggle');
+      toggleBtn.textContent = 'Attivo ✓';
+      toggleBtn.className = 'px-2.5 py-1 rounded-full bg-ethnic-600 text-white text-[11px] font-extrabold transition';
+
+      document.querySelectorAll('.eth-btn').forEach(btn => {
+        btn.className = btn.dataset.eth === cuisine
+          ? 'eth-btn py-2 px-2 rounded-xl border-2 border-ethnic-600 bg-ethnic-50 text-[11px] font-extrabold text-ethnic-700 transition'
+          : 'eth-btn py-2 px-2 rounded-xl border border-slate-200 bg-white text-[11px] font-extrabold text-slate-700 transition';
+      });
+      syncUI();
+    }
+
+    function toggleSocioCoop() {
+      state.socioCoop = !state.socioCoop;
+      const btn = document.getElementById('socio-btn');
+      const label = document.getElementById('socio-label');
+      const icon = document.getElementById('socio-icon');
+      if (state.socioCoop) {
+        btn.className = 'px-3 py-2 rounded-xl bg-coop-600 text-white border border-coop-600 text-xs font-extrabold flex items-center gap-1.5 transition';
+        icon.className = 'fa-solid fa-id-card text-white';
+        label.textContent = 'Socio Coop #88412';
+        showToast('Carta Socio Coop associata: sconti dedicati attivi!');
+      } else {
+        btn.className = 'px-3 py-2 rounded-xl bg-white hover:bg-coop-50 text-slate-800 border border-slate-300 text-xs font-extrabold flex items-center gap-1.5 transition';
+        icon.className = 'fa-solid fa-user-shield text-safe-600';
+        label.textContent = 'Ospite (Associa Socio)';
+        showToast('Modalità Ospite anonima attiva');
+      }
+    }
+
+    function startGuidedShopping() {
+      switchTab('shop');
+      if (state.ethnicEnabled) {
+        switchShopSubTab('ethnic');
+        showToast(`Corsia Etnica (${state.ethnicCuisine}) e filtri dieta attivati!`);
+      } else {
+        switchShopSubTab('recommended');
+        showToast('Spesa guidata Coop calibrata sul tuo profilo!');
+      }
+    }
+
+    function quickSkipToShop() {
+      switchTab('shop');
+      switchShopSubTab('recommended');
+      showToast('Accesso rapido avviato senza registrazione');
+    }
+
+    // =========================================================================
+    // 5. NAVIGAZIONE SCHERMATE & SUB-TAB
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['onboarding', 'shop', 'menu'].forEach(t => {
+        const viewEl = document.getElementById(`view-${t}`);
+        const navEl = document.getElementById(`nav-${t}`);
+        const badgeEl = navEl.querySelector('span:first-child');
+
+        if (t === tabName) {
+          viewEl.classList.remove('hidden');
+          navEl.className = 'nav-btn flex-1 lg:flex-initial px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 bg-coop-600 text-white shadow-sm';
+          badgeEl.className = 'w-5 h-5 rounded-full bg-white text-coop-600 text-[11px] flex items-center justify-center font-black';
+        } else {
+          viewEl.classList.add('hidden');
+          navEl.className = 'nav-btn flex-1 lg:flex-initial px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-700 hover:text-coop-600';
+          badgeEl.className = 'w-5 h-5 rounded-full bg-slate-300 text-slate-700 text-[11px] flex items-center justify-center font-extrabold';
+        }
+      });
+
+      if (tabName === 'shop') renderShopView();
+      if (tabName === 'menu') renderMenuView();
+    }
+
+    function switchShopSubTab(sub) {
+      state.shopSubTab = sub;
+      const btnRec = document.getElementById('subtab-recommended');
+      const btnEth = document.getElementById('subtab-ethnic');
+      const panelRec = document.getElementById('shop-panel-recommended');
+      const panelEth = document.getElementById('shop-panel-ethnic');
+
+      if (sub === 'recommended') {
+        btnRec.className = 'px-3.5 py-2 rounded-xl bg-coop-600 text-white text-xs font-extrabold flex items-center gap-1.5 transition';
+        btnEth.className = 'px-3.5 py-2 rounded-xl bg-ethnic-50 hover:bg-ethnic-100 text-ethnic-700 text-xs font-extrabold flex items-center gap-1.5 border border-ethnic-100 transition';
+        panelRec.classList.remove('hidden');
+        panelEth.classList.add('hidden');
+      } else {
+        btnEth.className = 'px-3.5 py-2 rounded-xl bg-ethnic-600 text-white text-xs font-extrabold flex items-center gap-1.5 transition';
+        btnRec.className = 'px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold flex items-center gap-1.5 transition';
+        panelEth.classList.remove('hidden');
+        panelRec.classList.add('hidden');
+      }
+      renderShopView();
+    }
+
+    function toggleClassicMode(enable) {
+      const overlay = document.getElementById('classic-mode-overlay');
+      if (enable) {
+        updateCartTotals();
+        overlay.classList.remove('hidden');
+      } else {
+        overlay.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 6. RENDERING PRODOTTI (CONSIGLIATI & CORSIA ETNICA) + MAPPA CORSIE
+    // =========================================================================
+    function renderProductCard(prod) {
+      const inCartItem = state.cart.find(c => c.id === prod.id);
+      const isEthnic = prod.category === 'ethnic';
+      const suggestedQty = state.people >= 4 ? 2 : 1;
+
+      // Badge dietetici
+      let dietBadges = '';
+      if (prod.glutenFree && state.diet.glutenFree) {
+        dietBadges += `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-safe-50 text-safe-700 border border-safe-200">Senza Glutine ✓</span>`;
+      }
+      if (prod.lactoseFree && state.diet.lactoseFree) {
+        dietBadges += `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-safe-50 text-safe-700 border border-safe-200">Senza Lattosio ✓</span>`;
+      }
+      if (hasAnyDietFilter() && !dietBadges) {
+        dietBadges = `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-safe-50 text-safe-700">Dieta OK ✓</span>`;
+      }
+
+      return `
+        <div class="bg-white rounded-2xl p-3.5 border ${inCartItem ? 'border-coop-600 ring-1 ring-coop-600/30' : 'border-slate-200'} shadow-xs flex flex-col justify-between gap-2.5 transition hover:shadow-md">
+          <div>
+            <div class="flex items-center justify-between gap-1.5 mb-2 flex-wrap">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md ${isEthnic ? 'bg-ethnic-50 text-ethnic-700 border border-ethnic-100' : 'bg-coop-50 text-coop-700'}">
+                ${isEthnic ? `Etnico • ${prod.ethnicType}` : prod.aisle.split('•')[0]}
+              </span>
+              <div class="flex items-center gap-1">${dietBadges}</div>
+            </div>
+
+            <div class="flex items-start gap-2.5">
+              <div class="w-9 h-9 rounded-xl ${isEthnic ? 'bg-ethnic-50 text-ethnic-600' : 'bg-coop-50 text-coop-600'} flex items-center justify-center text-sm shrink-0">
+                <i class="fa-solid ${prod.icon}"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug">${prod.name}</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">${prod.subtitle}</p>
+                <p class="text-[10px] font-bold text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot text-coop-600 mr-1"></i>${prod.aisle}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+            <div>
+              ${prod.oldPrice ? `<span class="text-[11px] line-through text-slate-400 mr-1">€${prod.oldPrice.toFixed(2).replace('.', ',')}</span>` : ''}
+              <span class="text-sm sm:text-base font-black text-slate-900">€${prod.price.toFixed(2).replace('.', ',')}</span>
+            </div>
+            <button onclick="addToCart('${prod.id}', ${suggestedQty})" class="px-3 py-1.5 rounded-xl ${inCartItem ? 'bg-safe-600 hover:bg-safe-700' : 'bg-coop-600 hover:bg-coop-700'} active:scale-95 text-white text-xs font-extrabold flex items-center gap-1 transition">
+              <i class="fa-solid ${inCartItem ? 'fa-plus' : 'fa-cart-plus'}"></i>
+              <span>${inCartItem ? `Nel carrello (${inCartItem.qty})` : 'Aggiungi'}</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function filterEthnicSub(cuisine) {
+      state.ethnicCuisine = cuisine;
+      document.querySelectorAll('.eth-filter-pill').forEach(btn => {
+        if (btn.textContent.trim() === cuisine) {
+          btn.className = 'eth-filter-pill px-3 py-1.5 rounded-xl bg-white text-coop-700 text-xs font-extrabold';
+        } else {
+          btn.className = 'eth-filter-pill px-3 py-1.5 rounded-xl bg-white/20 text-white text-xs font-bold hover:bg-white/30';
+        }
+      });
+      renderShopView();
+    }
+
+    function renderShopView() {
+      // 1. Filtra prodotti sicuri in base a Dieta & Allergeni
+      const safeCatalog = CATALOG.filter(p => isProductSafe(p).safe);
+
+      // 2. Consigliati per te
+      const scored = safeCatalog.map(prod => {
+        let score = 0;
+        if (state.spendType === 'occasion') {
+          if (prod.tags.includes(state.occasion)) score += 10;
+          if (prod.category === 'occasion') score += 5;
+        } else {
+          if (prod.category === 'daily') score += 5;
+        }
+        if (state.ethnicEnabled && prod.category === 'ethnic') score += 6;
+        if (prod.tags.includes(state.lifestyle)) score += 4;
+        if (prod.tags.includes(state.mood)) score += 5;
+        if (state.diet.glutenFree && prod.glutenFree) score += 3;
+        if (state.diet.lactoseFree && prod.lactoseFree) score += 3;
+        return { ...prod, score };
+      }).sort((a, b) => b.score - a.score).slice(0, 6);
+
+      document.getElementById('recommended-products-grid').innerHTML = scored.map(renderProductCard).join('');
+
+      // 3. Corsia Etnica & Sapori dal Mondo
+      let ethnicList = safeCatalog.filter(p => p.category === 'ethnic');
+      if (state.ethnicCuisine !== 'Tutte') {
+        ethnicList = ethnicList.filter(p => p.ethnicType === state.ethnicCuisine);
+      }
+      document.getElementById('ethnic-products-grid').innerHTML = ethnicList.map(renderProductCard).join('');
+
+      // 4. Aggiorna Mappa Corsie Ottimizzata nella sidebar
+      const activeAisles = new Set(['Corsia 1 • Freschi']);
+      if (hasAnyDietFilter()) activeAisles.add('Corsia 3 • Benessere & Senza Glutine/Lattosio');
+      if (state.ethnicEnabled || state.shopSubTab === 'ethnic' || state.cart.some(i => i.category === 'ethnic')) {
+        activeAisles.add('Corsia 6 • Sapori dal Mondo / Etnico');
+      }
+      if (state.spendType === 'occasion' && state.occasion === 'Speciale Natale') {
+        activeAisles.add('Corsia 7 • Speciale Natale');
+      }
+      state.cart.forEach(item => activeAisles.add(item.aisle));
+
+      document.getElementById('aisle-route-list').innerHTML = Array.from(activeAisles).map(aisle => {
+        const isHighlight = aisle.includes('Corsia 6') || aisle.includes('Corsia 3');
+        return `
+          <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg ${isHighlight ? 'bg-coop-50 text-coop-700 border border-coop-200' : 'bg-white text-slate-700 border border-slate-200'}">
+            ${aisle}
+          </span>
+        `;
+      }).join('');
+
+      renderCartSidebar();
+    }
+
+    // =========================================================================
+    // 7. CARRELLO & MONITORAGGIO BUDGET
+    // =========================================================================
+    function addToCart(productId, qty = 1) {
+      const prod = CATALOG.find(p => p.id === productId);
+      if (!prod) return;
+
+      const existing = state.cart.find(item => item.id === productId);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        state.cart.push({ ...prod, qty });
+      }
+
+      updateCartTotals();
+      if (state.activeTab === 'shop') renderShopView();
+      if (state.activeTab === 'menu') renderMenuView();
+      showToast(`+ ${prod.name} aggiunto al carrello`);
+    }
+
+    function updateItemQty(productId, delta) {
+      const idx = state.cart.findIndex(item => item.id === productId);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+
+      updateCartTotals();
+      if (state.activeTab === 'shop') renderShopView();
+      if (state.activeTab === 'menu') renderMenuView();
+    }
+
+    function clearCart() {
+      state.cart = [];
+      updateCartTotals();
+      if (state.activeTab === 'shop') renderShopView();
+      if (state.activeTab === 'menu') renderMenuView();
+      showToast('Carrello svuotato');
+    }
+
+    function updateCartTotals() {
+      const total = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const rawSavings = state.cart.reduce((sum, item) => {
+        return item.oldPrice && item.oldPrice > item.price ? sum + (item.oldPrice - item.price) * item.qty : sum;
+      }, 0);
+      const socioBonus = state.socioCoop ? total * 0.05 : 0;
+      const totalSavings = rawSavings + socioBonus;
+      const count = state.cart.reduce((sum, item) => sum + item.qty, 0);
+
+      const fmtTotal = `€ ${total.toFixed(2).replace('.', ',')}`;
+      document.getElementById('cart-total-inline').textContent = fmtTotal;
+      document.getElementById('budget-target-inline').textContent = `€ ${state.budget.toFixed(2).replace('.', ',')}`;
+      document.getElementById('cart-total-footer').textContent = fmtTotal;
+      document.getElementById('cart-savings-display').textContent = `- € ${totalSavings.toFixed(2).replace('.', ',')}`;
+      document.getElementById('cart-count-badge').textContent = count;
+      document.getElementById('classic-total').textContent = fmtTotal;
+      document.getElementById('classic-count').textContent = count;
+
+      const pct = Math.min(100, Math.round((total / state.budget) * 100));
+      const bar = document.getElementById('budget-progress-bar');
+      const warnPill = document.getElementById('budget-warning-pill');
+      bar.style.width = `${pct}%`;
+
+      if (total > state.budget) {
+        bar.className = 'h-full bg-coop-600 rounded-full transition-all duration-300';
+        warnPill.classList.remove('hidden');
+        warnPill.textContent = `Budget superato (+€${(total - state.budget).toFixed(2).replace('.', ',')})`;
+        warnPill.className = 'px-2 py-0.5 rounded-full bg-coop-100 text-coop-800 text-[10px] font-extrabold';
+      } else if (pct >= 85) {
+        bar.className = 'h-full bg-amber-500 rounded-full transition-all duration-300';
+        warnPill.classList.remove('hidden');
+        warnPill.textContent = `Vicino al limite (${pct}%)`;
+        warnPill.className = 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold';
+      } else {
+        bar.className = 'h-full bg-safe-600 rounded-full transition-all duration-300';
+        warnPill.classList.add('hidden');
+      }
+    }
+
+    function renderCartSidebar() {
+      const listEl = document.getElementById('cart-items-list');
+      if (state.cart.length === 0) {
+        listEl.innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center text-center p-5 text-slate-400">
+            <div class="w-11 h-11 rounded-2xl bg-slate-100 flex items-center justify-center text-base mb-2 text-coop-600">
+              <i class="fa-solid fa-basket-shopping"></i>
+            </div>
+            <p class="text-xs font-extrabold text-slate-700">Carrello Coop vuoto</p>
+            <p class="text-[11px] mt-1">Aggiungi prodotti dai consigliati, dalla Corsia Etnica o prova lo Scanner Allergeni.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = state.cart.map(item => `
+        <div class="p-2.5 rounded-xl bg-[#F8F9FA] border border-slate-200 flex items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-extrabold text-slate-900 truncate">${item.name}</span>
+            </div>
+            <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+              <span class="text-[11px] font-bold text-slate-500">€${item.price.toFixed(2).replace('.', ',')}</span>
+              ${item.category === 'ethnic' ? `<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-ethnic-100 text-ethnic-700">Etnico</span>` : ''}
+              ${item.glutenFree && state.diet.glutenFree ? `<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-safe-100 text-safe-700">No Glutine</span>` : ''}
+              ${item.lactoseFree && state.diet.lactoseFree ? `<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-safe-100 text-safe-700">No Lattosio</span>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="updateItemQty('${item.id}', -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-xs font-extrabold text-slate-700 hover:bg-slate-100">-</button>
+            <span class="text-xs font-black w-5 text-center">${item.qty}</span>
+            <button onclick="updateItemQty('${item.id}', 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-xs font-extrabold text-slate-700 hover:bg-slate-100">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 8. SCANNER PRODOTTO & CONTROLLO ALLERGENI CON SOSTITUZIONE BENE.SÌ COOP
+    // =========================================================================
+    function openScannerModal() {
+      document.getElementById('allergen-alert-box').classList.add('hidden');
+      const list = document.getElementById('scanner-catalog-list');
+
+      // Combina prodotti trappola (con allergeni) + prodotti sicuri
+      const scannableItems = [...SCANNER_EXTRA_TRAPS, ...CATALOG.slice(0, 8)];
+
+      list.innerHTML = scannableItems.map(item => {
+        const check = isProductSafe(item);
+        return `
+          <button onclick="simulateBarcodeScan('${item.id}')" class="w-full p-3 rounded-xl bg-[#F8F9FA] hover:bg-coop-50/50 border ${!check.safe ? 'border-coop-300' : 'border-slate-200'} flex items-center justify-between gap-3 text-left transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center ${!check.safe ? 'text-coop-600' : 'text-slate-700'} shrink-0">
+                <i class="fa-solid ${item.icon}"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${item.name}</div>
+                <div class="text-[11px] text-slate-500">${item.subtitle} • ${item.aisle}</div>
+              </div>
+            </div>
+            <span class="text-xs font-extrabold ${!check.safe ? 'bg-coop-600 text-white' : 'bg-white text-slate-800 border border-slate-200'} px-2.5 py-1.5 rounded-lg shrink-0">
+              <i class="fa-solid fa-barcode mr-1"></i>Scansiona
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('scanner-modal').classList.remove('hidden');
+    }
+
+    function closeScannerModal() {
+      document.getElementById('scanner-modal').classList.add('hidden');
+    }
+
+    function simulateBarcodeScan(id) {
+      const trap = SCANNER_EXTRA_TRAPS.find(t => t.id === id);
+      const prod = trap || CATALOG.find(p => p.id === id);
+      if (!prod) return;
+
+      const check = isProductSafe(prod);
+
+      // Se l'utente ha attivato filtri allergeni/dieta E il prodotto non è sicuro, mostra l'ALERT ROSSO
+      if (!check.safe) {
+        const alertBox = document.getElementById('allergen-alert-box');
+        const altProd = CATALOG.find(p => p.id === (prod.altId || 'c1'));
+
+        document.getElementById('alert-title').textContent = `Blocco Allergene: ${check.reason}!`;
+        document.getElementById('alert-desc').textContent = `"${prod.name}" non è compatibile con i filtri attivi sul tuo carrello.`;
+        document.getElementById('alert-corsia-tag').textContent = altProd.aisle;
+        document.getElementById('alt-prod-name').textContent = altProd.name;
+        document.getElementById('alt-prod-meta').textContent = `€ ${altProd.price.toFixed(2).replace('.', ',')} • ${altProd.aisle}`;
+
+        const altBtn = document.getElementById('alt-add-btn');
+        altBtn.onclick = () => {
+          addToCart(altProd.id, 1);
+          closeScannerModal();
+        };
+
+        alertBox.classList.remove('hidden');
+        return;
+      }
+
+      // Se invece il prodotto contiene allergeni ma l'utente NON aveva attivato il filtro, se è una "trappola" mostriamo comunque un avviso informativo utile in demo!
+      if (trap && !hasAnyDietFilter()) {
+        const alertBox = document.getElementById('allergen-alert-box');
+        const altProd = CATALOG.find(p => p.id === trap.altId);
+        document.getElementById('alert-title').textContent = `Info Etichetta: ${trap.subtitle}`;
+        document.getElementById('alert-desc').textContent = `Se segui una dieta specifica, ti consigliamo l'alternativa certificata Bene.sì Coop qui sotto:`;
+        document.getElementById('alert-corsia-tag').textContent = altProd.aisle;
+        document.getElementById('alt-prod-name').textContent = altProd.name;
+        document.getElementById('alt-prod-meta').textContent = `€ ${altProd.price.toFixed(2).replace('.', ',')} • ${altProd.aisle}`;
+        document.getElementById('alt-add-btn').onclick = () => {
+          addToCart(altProd.id, 1);
+          closeScannerModal();
+        };
+        alertBox.classList.remove('hidden');
+        return;
+      }
+
+      addToCart(prod.id, 1);
+      closeScannerModal();
+    }
+
+    // =========================================================================
+    // 9. SCHERMATA 3: MENU OCCASIONE / ETNICO / RICETTE CALIBRATE
+    // =========================================================================
+    function getMenuCourses() {
+      const mult = Math.max(1, Math.ceil(state.people / 3));
+
+      if (state.ethnicEnabled) {
+        return [
+          {
+            course: 'Serata Etnica: Menu Asiatico & Fusion',
+            badge: 'Corsia 6 • Sapori dal Mondo',
+            items: [
+              { productId: 'e1', label: `Kit Ramen Giapponese Completo (${mult} box)`, note: `Calcolato per ${state.people} persone • Senza Glutine`, qty: mult },
+              { productId: 'e2', label: 'Salsa di Soia Tamari Senza Glutine', note: 'Condimento autentico sicuro', qty: 1 }
+            ]
+          },
+          {
+            course: 'Aperitivo Tex-Mex & Medio Oriente',
+            badge: '100% Vegetale & Senza Lattosio',
+            items: [
+              { productId: 'e3', label: `Kit Fajitas & Tortillas di Mais (${mult} conf.)`, note: 'Pronto in 10 minuti', qty: mult },
+              { productId: 'e4', label: `Guacamole Fresco di Avocado (${mult} vaschette)`, note: 'Senza lattosio', qty: mult },
+              { productId: 'e6', label: 'Hummus di Ceci Vivi Verde Coop', note: 'Accompagnamento leggero', qty: 1 }
+            ]
+          }
+        ];
+      }
+
+      if (state.spendType === 'occasion' && state.occasion === 'Speciale Natale') {
+        const pandoroId = state.diet.glutenFree ? 'o4' : 'o3';
+        return [
+          {
+            course: 'Portata Principale delle Feste',
+            badge: 'Speciale Natale Coop',
+            items: [
+              { productId: 'o2', label: `Arrosto di Vitello alle Erbe (${mult} pz)`, note: `Dosi per ${state.people} ospiti • Senza glutine`, qty: mult },
+              { productId: 'o5', label: `Cotechino & Lenticchie di Castelluccio (${mult} box)`, note: 'Tradizione augurale', qty: mult }
+            ]
+          },
+          {
+            course: 'Dolci Natalizi Calibrati sulla Dieta',
+            badge: state.diet.glutenFree ? 'Certificato Senza Glutine' : 'Fior Fiore Coop',
+            items: [
+              { productId: pandoroId, label: state.diet.glutenFree ? 'Pandoro Senza Glutine Bene.sì Coop' : 'Panettone Fior Fiore Coop 1kg', note: 'Selezionato sul tuo profilo', qty: 1 },
+              { productId: 'c4', label: 'Biscotti Frollini Bene.sì (Per ospiti intolleranti)', note: 'Senza glutine e lattosio', qty: 1 }
+            ]
+          }
+        ];
+      }
+
+      const pastaId = state.diet.glutenFree ? 'c1' : 'c1';
+      const mozzId = state.diet.lactoseFree ? 'c3' : 'c3';
+      return [
+        {
+          course: 'Primi & Secondi Bilanciati Coop',
+          badge: hasAnyDietFilter() ? '100% Compatibile Dieta' : state.mood,
+          items: [
+            { productId: pastaId, label: `Fusilli Mais e Riso Bene.sì Coop (${mult} conf.)`, note: 'Alta digeribilità, senza glutine', qty: mult },
+            { productId: 'c8', label: 'Passata di Pomodoro Coop (Promo 1+1)', note: 'Risparmio garantito', qty: 1 },
+            { productId: mozzId, label: 'Mozzarella Senza Lattosio Bene.sì Coop', note: '100% latte italiano', qty: 1 }
+          ]
+        },
+        {
+          course: 'Pasti Veloci & Proteici',
+          badge: `Durata: ${state.duration}`,
+          items: [
+            { productId: 'c5', label: `Burger Vegetali Vivi Verde Coop (${mult} conf.)`, note: 'Biologico e pronto in padella', qty: mult },
+            { productId: 'c6', label: `Petto di Pollo Grigliato Coop (${mult} conf.)`, note: 'Ideale per pasti rapidi', qty: mult },
+            { productId: 'c7', label: 'Insalatona Mediterranea Pronta Coop', note: 'Contorno fresco immediato', qty: 1 }
+          ]
+        }
+      ];
+    }
+
+    function renderMenuView() {
+      const courses = getMenuCourses();
+      const container = document.getElementById('menu-cards-container');
+      document.getElementById('menu-portions-pill').textContent = `• Dosi scalate per ${state.people} ${state.people === 1 ? 'persona' : 'persone'}`;
+
+      container.innerHTML = courses.map(block => `
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 mb-3">
+              <h3 class="font-extrabold text-base text-slate-900">${block.course}</h3>
+              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-coop-50 text-coop-700 border border-coop-100">
+                ${block.badge}
+              </span>
+            </div>
+            <div class="flex flex-col gap-2.5">
+              ${block.items.map(item => {
+                const inCart = state.cart.find(c => c.id === item.productId);
+                return `
+                  <div class="p-3 rounded-xl ${inCart ? 'bg-safe-50 border border-safe-200' : 'bg-[#F8F9FA] border border-slate-200'} flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${item.label}</div>
+                      <div class="text-[11px] text-slate-500">${item.note}</div>
+                    </div>
+                    <button onclick="addToCart('${item.productId}', ${item.qty})" class="px-3 py-1.5 rounded-lg ${inCart ? 'bg-safe-600 text-white' : 'bg-coop-600 text-white hover:bg-coop-700'} text-xs font-extrabold shrink-0 transition">
+                      ${inCart ? 'Nel carrello ✓' : `+ Aggiungi (x${item.qty})`}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addAllMissingFromMenu() {
+      const courses = getMenuCourses();
+      let added = 0;
+      courses.forEach(block => {
+        block.items.forEach(item => {
+          if (!state.cart.find(c => c.id === item.productId)) {
+            const prod = CATALOG.find(p => p.id === item.productId);
+            if (prod) {
+              state.cart.push({ ...prod, qty: item.qty });
+              added++;
+            }
+          }
+        });
+      });
+      updateCartTotals();
+      renderMenuView();
+      showToast(added > 0 ? `Aggiunti ${added} ingredienti al carrello Coop!` : 'Tutti gli ingredienti sono già nel carrello!');
+    }
+
+    // =========================================================================
+    // 10. MODALE CHECKOUT & SINCRONIZZAZIONE UI
+    // =========================================================================
+    function openCheckoutModal() {
+      if (state.cart.length === 0) {
+        showToast('Aggiungi almeno un prodotto al carrello prima del checkout!');
+        return;
+      }
+      const total = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const rawSavings = state.cart.reduce((sum, item) => item.oldPrice ? sum + (item.oldPrice - item.price) * item.qty : sum, 0);
+      const totalSavings = rawSavings + (state.socioCoop ? total * 0.05 : 0);
+      const count = state.cart.reduce((sum, item) => sum + item.qty, 0);
+
+      document.getElementById('checkout-items-count').textContent = count;
+      document.getElementById('checkout-savings').textContent = `€ ${totalSavings.toFixed(2).replace('.', ',')}`;
+      document.getElementById('checkout-total').textContent = `€ ${total.toFixed(2).replace('.', ',')}`;
+
+      const activeFilters = [];
+      if (state.diet.glutenFree) activeFilters.push('Senza Glutine');
+      if (state.diet.lactoseFree) activeFilters.push('Senza Lattosio');
+      if (state.diet.vegVegan) activeFilters.push('Veg/Vegano');
+      if (state.diet.nutAllergy) activeFilters.push('No Frutta a Guscio');
+
+      document.getElementById('checkout-diet-summary').textContent = activeFilters.length > 0
+        ? `Verificato per: ${activeFilters.join(', ')}. Nessun allergene rilevato.`
+        : 'Tutti gli articoli scansionati e verificati correttamente.';
+
+      document.getElementById('checkout-modal').classList.remove('hidden');
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+    }
+
+    function confirmContactlessPayment() {
+      closeCheckoutModal();
+      clearCart();
+      showToast('Pagamento Contactless Coop confermato! Grazie per la spesa.');
+    }
+
+    function syncUI() {
+      const modePill = document.getElementById('mode-pill');
+      const headerSummary = document.getElementById('header-context-summary');
+      const shopContextText = document.getElementById('shop-context-text');
+      const dietPillsEl = document.getElementById('active-diet-pills');
+
+      const pplStr = state.people === 1 ? '1 persona' : `${state.people} persone`;
+
+      if (state.spendType === 'occasion') {
+        modePill.textContent = state.occasion;
+        headerSummary.textContent = `${pplStr} • Menu completo • Budget €${state.budget} • ${state.mood}`;
+        shopContextText.textContent = `${state.occasion} • ${pplStr}`;
+      } else {
+        modePill.textContent = 'Spesa Quotidiana';
+        headerSummary.textContent = `${pplStr} • ${state.duration} • Budget €${state.budget} • ${state.mood}`;
+        shopContextText.textContent = `${pplStr} • ${state.duration}`;
+      }
+
+      // Badge dietetici ed etnici nella barra superiore di Schermata 2
+      let pillsHtml = '';
+      if (state.diet.glutenFree) pillsHtml += `<span class="px-2 py-0.5 rounded-md bg-safe-50 text-safe-700 border border-safe-200 text-[11px] font-extrabold">Senza Glutine</span>`;
+      if (state.diet.lactoseFree) pillsHtml += `<span class="px-2 py-0.5 rounded-md bg-safe-50 text-safe-700 border border-safe-200 text-[11px] font-extrabold">Senza Lattosio</span>`;
+      if (state.diet.vegVegan) pillsHtml += `<span class="px-2 py-0.5 rounded-md bg-safe-50 text-safe-700 border border-safe-200 text-[11px] font-extrabold">Veg/Vegano</span>`;
+      if (state.diet.nutAllergy) pillsHtml += `<span class="px-2 py-0.5 rounded-md bg-coop-50 text-coop-700 border border-coop-200 text-[11px] font-extrabold">No Frutta a Guscio</span>`;
+      if (state.ethnicEnabled) pillsHtml += `<span class="px-2 py-0.5 rounded-md bg-ethnic-50 text-ethnic-700 border border-ethnic-200 text-[11px] font-extrabold">Corsia Etnica</span>`;
+      dietPillsEl.innerHTML = pillsHtml;
+
+      updateCartTotals();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast-banner');
+      document.getElementById('toast-text').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncUI();
+      renderShopView();
+      renderMenuView();
+    });
+  </script>
+</body>
+</html>
